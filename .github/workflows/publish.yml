@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Check signing key
         id: check
-        shell: bash
+        shell: sh
         env:
           XBPS_SIGNING_KEY: ${{ secrets.XBPS_SIGNING_KEY }}
         run: |
@@ -47,7 +47,7 @@ jobs:
         if: steps.check.outputs.skipped != 'true'
         shell: bash
         run: |
-          set -euxo pipefail
+          set -eux
           mkdir -p /tmp/repo
           find /tmp/download -type f -name '*.xbps' -exec cp {} /tmp/repo/ \;
           test -n "$(find /tmp/repo -maxdepth 1 -type f -name '*.xbps' -print -quit)"
