@@ -1,10 +1,7 @@
-
 # Template file for 'zen-browser'
-
 pkgname=zen-browser
 version=1.26b
-revision=1
-
+revision=2
 build_style=fetch
 archs="x86_64"
 
@@ -12,24 +9,22 @@ short_desc="Zen Browser - privacy-focused web browser"
 maintainer="Yaroslav <yarovb@users.noreply.github.com>"
 license="MPL-2.0"
 homepage="https://zen-browser.app/"
-
 distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/zen-x86_64.AppImage"
-checksum=b6788211701a4d93430e0c1654ad44100258beb67136b18047c50e4a4f23ef46
+checksum="b6788211701a4d93430e0c1654ad44100258beb67136b18047c50e4a4f23ef46"
 
 do_install() {
-    install -Dm755 zen-x86_64.AppImage \
-        "${DESTDIR}/usr/lib/zen-browser/zen.AppImage"
+	# Extract the AppImage at package-build time; no FUSE is needed.
+	./zen-x86_64.AppImage --appimage-extract
 
-    install -d "${DESTDIR}/usr/bin"
+	vmkdir /usr/lib/zen-browser
+	cp -a squashfs-root/. "${DESTDIR}/usr/lib/zen-browser/"
 
-    cat > "${DESTDIR}/usr/bin/zen" <<'EOF'
+	vbin /dev/stdin zen <<'EOF'
 #!/bin/sh
-exec /usr/lib/zen-browser/zen.AppImage --appimage-extract-and-run "$@"
+exec /usr/lib/zen-browser/AppRun "$@"
 EOF
-    chmod 755 "${DESTDIR}/usr/bin/zen"
 
-    install -Dm644 /dev/stdin \
-        "${DESTDIR}/usr/share/applications/zen-browser.desktop" <<'EOF'
+	vinstall /dev/stdin 644 /usr/share/applications zen-browser.desktop <<'EOF'
 [Desktop Entry]
 Name=Zen Browser
 Comment=Browse the web
