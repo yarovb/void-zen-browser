@@ -33,6 +33,8 @@ jobs:
           echo "skipped=false" >> "$GITHUB_OUTPUT"
           printf '%s\n' "$XBPS_SIGNING_KEY" > /tmp/xbps-signing-key.pem
           chmod 600 /tmp/xbps-signing-key.pem
+          openssl rsa -in /tmp/xbps-signing-key.pem -traditional -out /tmp/xbps-signing-key-rsa.pem
+          chmod 600 /tmp/xbps-signing-key-rsa.pem
 
       - name: Download package from build
         if: steps.check.outputs.skipped != 'true'
@@ -52,9 +54,9 @@ jobs:
           find /tmp/download -type f -name '*.xbps' -exec cp {} /tmp/repo/ \;
           test -n "$(find /tmp/repo -maxdepth 1 -type f -name '*.xbps' -print -quit)"
           xbps-rindex --add /tmp/repo/*.xbps
-          xbps-rindex --privkey /tmp/xbps-signing-key.pem --signedby "Zen Browser XBPS Repository" --sign /tmp/repo
-          xbps-rindex --privkey /tmp/xbps-signing-key.pem --sign-pkg /tmp/repo/*.xbps
-          rm -f /tmp/xbps-signing-key.pem
+          xbps-rindex --privkey /tmp/xbps-signing-key-rsa.pem --signedby "Zen Browser XBPS Repository" --sign /tmp/repo
+          xbps-rindex --privkey /tmp/xbps-signing-key-rsa.pem --sign-pkg /tmp/repo/*.xbps
+          rm -f /tmp/xbps-signing-key.pem /tmp/xbps-signing-key-rsa.pem
 
       - name: Upload signed repository
         if: steps.check.outputs.skipped != 'true'
