@@ -31,11 +31,12 @@ EOF
 Name=Zen Browser
 Comment=Browse the web
 Exec=zen %u
-Icon=applications-internet
+Icon=zen
 Terminal=false
 Type=Application
 Categories=Network;WebBrowser;
 MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
 EOF
 	vinstall zen-browser.desktop 644 /usr/share/applications
+	vinstall squashfs-root/zen.png 644 /usr/share/icons/hicolor/128x128/apps zen.png
 }
