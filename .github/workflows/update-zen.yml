@@ -1,6 +1,10 @@
 name: Update Zen Browser version
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-zen.yml"
   schedule:
     - cron: "23 7 * * *"
   workflow_dispatch:
