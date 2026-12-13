@@ -44,10 +44,9 @@ jobs:
           cp srcpkgs/zen-browser/template /tmp/void-packages/srcpkgs/zen-browser/template
           chown -R builder:builder /tmp/void-packages
           cd /tmp/void-packages
-          echo XBPS_CHROOT_CMD=ethereal >> etc/conf
-          sudo -u builder -H ./xbps-src binary-bootstrap
-          test -d masterdir
-          sudo -u builder -H ./xbps-src pkg zen-browser
+          sudo -u builder -H ./xbps-src -m "$PWD/masterdir" binary-bootstrap
+          test -x masterdir/bin/bash
+          sudo -u builder -H env XBPS_CHROOT_CMD=ethereal ./xbps-src -m "$PWD/masterdir" pkg zen-browser
 
       - name: Upload XBPS package
         uses: actions/upload-artifact@v4
