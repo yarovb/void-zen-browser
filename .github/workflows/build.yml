@@ -31,7 +31,9 @@ jobs:
           sed -i 's|repo-default|repo-ci|g' /etc/xbps.d/*-repository-*.conf
           xbps-install -Syu xbps
           xbps-install -yu
-          xbps-install -y bash curl git
+          xbps-install -y sudo bash curl git
+          getent group xbuilder >/dev/null || groupadd xbuilder
+          useradd -G xbuilder -M builder
 
       - name: Build package with xbps-src
         shell: bash
@@ -40,12 +42,11 @@ jobs:
           git clone --depth=1 https://github.com/void-linux/void-packages.git /tmp/void-packages
           mkdir -p /tmp/void-packages/srcpkgs/zen-browser
           cp srcpkgs/zen-browser/template /tmp/void-packages/srcpkgs/zen-browser/template
+          chown -R builder:builder /tmp/void-packages
           cd /tmp/void-packages
-          ln -s / masterdir
-          echo XBPS_CHROOT_CMD=ethereal >> etc/conf
-          echo XBPS_ALLOW_CHROOT_BREAKOUT=yes >> etc/conf
-          echo XBPS_BUILD_ENVIRONMENT=void-packages-ci >> etc/conf
-          ./xbps-src pkg zen-browser
+          echo XBPS_CHROOT_CMD=uchroot >> etc/conf
+          sudo -Eu builder ./xbps-src binary-bootstrap
+          sudo -Eu builder ./xbps-src pkg zen-browser
 
       - name: Upload XBPS package
         uses: actions/upload-artifact@v4
