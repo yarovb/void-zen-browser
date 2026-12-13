@@ -31,7 +31,7 @@ jobs:
             exit 0
           fi
           echo "skipped=false" >> "$GITHUB_OUTPUT"
-          printf '%s' "$XBPS_SIGNING_KEY" | base64 -d > /tmp/xbps-signing-key.pem
+          printf '%s' "$XBPS_SIGNING_KEY" | tr -cd 'A-Za-z0-9+/=' | base64 -d > /tmp/xbps-signing-key.pem
           chmod 600 /tmp/xbps-signing-key.pem
           openssl rsa -in /tmp/xbps-signing-key.pem -traditional -out /tmp/xbps-signing-key-rsa.pem
           chmod 600 /tmp/xbps-signing-key-rsa.pem
