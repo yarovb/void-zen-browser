@@ -42,6 +42,9 @@ jobs:
           cp srcpkgs/zen-browser/template /tmp/void-packages/srcpkgs/zen-browser/template
           chown -R builder:builder /tmp/void-packages
           cd /tmp/void-packages
+          # GitHub Actions runs inside a container where nested user namespaces are restricted.
+          # ethereal is the Void-documented chroot method for one-shot CI containers.
+          echo XBPS_CHROOT_CMD=ethereal >> etc/conf
           sudo -Eu builder ./xbps-src pkg zen-browser
 
       - name: Upload XBPS package
