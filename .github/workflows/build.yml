@@ -1,4 +1,4 @@
-# Rebuild after repository publishing workflow fix
+# Rebuild after signing-key compatibility fix
 name: Build Zen Browser package
 
 on:
