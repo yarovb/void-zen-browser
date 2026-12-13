@@ -1,7 +1,7 @@
 # Template file for 'zen-browser'
 pkgname=zen-browser
 version=1.26b
-revision=2
+revision=3
 build_style=fetch
 archs="x86_64"
 
@@ -13,18 +13,20 @@ distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/z
 checksum="b6788211701a4d93430e0c1654ad44100258beb67136b18047c50e4a4f23ef46"
 
 do_install() {
-	# Extract the AppImage at package-build time; no FUSE is needed.
+	# AppImage's own extractor works without FUSE.
+	chmod +x zen-x86_64.AppImage
 	./zen-x86_64.AppImage --appimage-extract
 
 	vmkdir /usr/lib/zen-browser
 	cp -a squashfs-root/. "${DESTDIR}/usr/lib/zen-browser/"
 
-	vbin /dev/stdin zen <<'EOF'
+	cat > zen <<'EOF'
 #!/bin/sh
 exec /usr/lib/zen-browser/AppRun "$@"
 EOF
+	vbin zen
 
-	vinstall /dev/stdin 644 /usr/share/applications zen-browser.desktop <<'EOF'
+	cat > zen-browser.desktop <<'EOF'
 [Desktop Entry]
 Name=Zen Browser
 Comment=Browse the web
@@ -35,4 +37,5 @@ Type=Application
 Categories=Network;WebBrowser;
 MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
 EOF
+	vinstall zen-browser.desktop 644 /usr/share/applications
 }
