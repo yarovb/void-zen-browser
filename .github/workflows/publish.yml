@@ -45,7 +45,7 @@ jobs:
 
       - name: Create and sign repository
         if: steps.check.outputs.skipped != 'true'
-        shell: bash
+        shell: sh
         run: |
           set -eux
           mkdir -p /tmp/repo
