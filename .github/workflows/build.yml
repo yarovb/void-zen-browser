@@ -1,0 +1,53 @@
+name: Build Zen Browser package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "srcpkgs/zen-browser/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/void-linux/void-glibc-full
+      options: --privileged
+      volumes:
+        - /dev:/dev
+
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Void build environment
+        run: |
+          mkdir -p /etc/xbps.d
+          cp /usr/share/xbps.d/*-repository-*.conf /etc/xbps.d/
+          sed -i 's|repo-default|repo-ci|g' /etc/xbps.d/*-repository-*.conf
+          xbps-install -Syu xbps
+          xbps-install -yu
+          xbps-install -y sudo bash curl git
+          getent group xbuilder >/dev/null || groupadd xbuilder
+          useradd -G xbuilder -M builder
+
+      - name: Build package with xbps-src
+        run: |
+          git clone --depth=1 https://github.com/void-linux/void-packages.git /tmp/void-packages
+          mkdir -p /tmp/void-packages/srcpkgs/zen-browser
+          cp srcpkgs/zen-browser/template /tmp/void-packages/srcpkgs/zen-browser/template
+          chown -R builder:builder /tmp/void-packages
+          cd /tmp/void-packages
+          sudo -Eu builder ./xbps-src pkg zen-browser
+
+      - name: Upload XBPS package
+        uses: actions/upload-artifact@v4
+        with:
+          name: zen-browser-xbps
+          path: /tmp/void-packages/hostdir/binpkgs/*.xbps
+          if-no-files-found: error
+          retention-days: 14
