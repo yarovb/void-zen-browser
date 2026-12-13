@@ -1,3 +1,4 @@
+# Rebuild after repository publishing workflow fix
 name: Build Zen Browser package
 
 on:
