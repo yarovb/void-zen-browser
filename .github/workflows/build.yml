@@ -36,17 +36,18 @@ jobs:
           useradd -G xbuilder -M builder
 
       - name: Build package with xbps-src
+        shell: bash
         run: |
+          set -euxo pipefail
           git clone --depth=1 https://github.com/void-linux/void-packages.git /tmp/void-packages
           mkdir -p /tmp/void-packages/srcpkgs/zen-browser
           cp srcpkgs/zen-browser/template /tmp/void-packages/srcpkgs/zen-browser/template
           chown -R builder:builder /tmp/void-packages
           cd /tmp/void-packages
-          # ethereal is intended for one-shot CI containers.
           echo XBPS_CHROOT_CMD=ethereal >> etc/conf
-          # Initialize the build environment before requesting the package.
-          sudo -Eu builder ./xbps-src binary-bootstrap
-          sudo -Eu builder ./xbps-src pkg zen-browser
+          sudo -u builder -H ./xbps-src binary-bootstrap
+          test -d masterdir
+          sudo -u builder -H ./xbps-src pkg zen-browser
 
       - name: Upload XBPS package
         uses: actions/upload-artifact@v4
