@@ -6,7 +6,7 @@ on:
     paths:
       - ".github/workflows/update-zen.yml"
   schedule:
-    - cron: "23 7 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -51,9 +51,11 @@ jobs:
           sed -i "s/^version=.*/version=$version/" "$template"
           sed -i "s/^checksum=.*/checksum=\"$checksum\"/" "$template"
 
+          changed=false
           if git diff --quiet -- "$template"; then
             echo "Zen Browser is already up to date ($version)."
           else
+            changed=true
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add "$template"
@@ -61,5 +63,10 @@ jobs:
             git push
           fi
 
-          # GITHUB_TOKEN pushes do not trigger push workflows; dispatch the build explicitly.
-          gh workflow run build.yml --ref main
+          # GITHUB_TOKEN pushes do not trigger push workflows, so dispatch the build explicitly.
+          # A scheduled check with no version change should not start a redundant build.
+          if [[ "$changed" == true || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            gh workflow run build.yml --ref main
+          else
+            echo "No new Zen version; skipping package build."
+          fi
