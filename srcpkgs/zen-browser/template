@@ -1,6 +1,6 @@
 # Template file for 'zen-browser'
 pkgname=zen-browser
-version=1.27.1b
+version=1.28b
 revision=3
 build_style=fetch
 archs="x86_64"
@@ -10,7 +10,7 @@ maintainer="Yaroslav <yarovb@users.noreply.github.com>"
 license="MPL-2.0"
 homepage="https://zen-browser.app/"
 distfiles="https://github.com/zen-browser/desktop/releases/download/${version}/zen-x86_64.AppImage"
-checksum="88fdf879f7c1e2c144a54e96bdeabd05fa1885700122bfe89abd84337fe283b9"
+checksum="086eb590a4baac086b65cf93e572acccfc877fc3eec4ecc9255bff5458a01f33"
 
 do_install() {
 	# AppImage's own extractor works without FUSE.
